@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <img src="public/nanoville-session-usage-2026-11-04.jpg" alt="Current Nanoville session with restored pixel-art participants, the message board, and expanded session usage and costs" width="1000" />
+  <img src="public/nanoville-session-2026-12-04.jpg" alt="Nanoville session with the session bar, participants strip, garden scene, message board, and shared canvas" width="1000" />
 </p>
 
-*Current UI, captured on 4 November 2026 from a completed five-agent session. The restored meeting room sits beside the message board, with token usage, cache statistics, latency, and participant, judge, and session costs expanded below.*
+*Current UI, captured on 4 December 2026 from a paused five-agent session. The session bar shows status, turn progress, team size, and estimated cost; the participants strip sits above the garden scene, with the message board and shared canvas alongside.*
 
 Nanoville is a local interface for Chorus's independent-agent harness. Chorus owns model calls, tool authorization, scheduling, validation, accounting, and SQLite persistence. This application renders committed backend state and sends user controls.
 
