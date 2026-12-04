@@ -28,7 +28,7 @@ function LocationScene({ session }: { session?: SceneProps }) {
   }, [key]);
   function choose(value: LocationId) { setLocation(value); saveLocation(key, value); }
   useEffect(() => { if (ready) saveLocation(key, location); }, [key, ready, location]);
-  return <section aria-label={session ? "Nanoville world" : "Session location"} className={styles.world}>
+  return <section aria-label={session ? "Nanoville world" : "Session location"} className={session ? styles.world : styles.setupWorld}>
     {!session && <p className={styles.locationLabel}>Choose a location</p>}
     <div className={`${styles.locations} ${session ? "" : styles.setupLocations}`} role="group" aria-label="Choose a location">{locations.map((item) => <button type="button" key={item.id} aria-pressed={location === item.id} onClick={() => choose(item.id)}>{session && <Image src={item.image} alt="" width={72} height={48} />}<span>{item.name}</span></button>)}</div>
     {session && <GameScene key={key} agents={session.snapshot.agents} locationId={location} session={session} />}
@@ -39,17 +39,20 @@ function GameWorkspace({ parts }: { parts: WorkspaceParts }) {
     <div className={styles.controls}>{parts.heading}</div>{parts.error}
     <div className={styles.workspace}>
       <div className={styles.mainWorld}>{parts.scene}<details className={styles.disclosure}><summary>Session usage and costs</summary>{parts.metrics}</details></div>
-      <aside className={styles.discussion}>{parts.board}</aside>
+      <aside className={styles.sidebar} aria-label="Discussion and shared canvas">
+        <div className={styles.discussion}>{parts.board}</div>
+        <div className={styles.canvas}>{parts.canvas}</div>
+      </aside>
     </div>
     <details className={styles.disclosure} open><summary>Your team</summary>{parts.roster}</details>
-    <div className={styles.documents}>{parts.canvas}{parts.changes}</div>{parts.report}{parts.inspector}
+    <div className={styles.sessionDetails}>{parts.changes}{parts.report}</div>{parts.inspector}
   </>;
 }
 export default function GameApp() {
   return <HarnessApp mode="nanoville" presentation={{
     className: styles.game,
     portrait: (agent, className) => <Image className={`${className} ${styles.pixelPortrait}`} src={pixelSprite(agent.id)} alt={`${agent.name} portrait`} width={80} height={80} unoptimized />,
-    brand: <Image src="/nanoville-logo-horizontal.png" alt="nanoville" width={180} height={60} priority />,
+    brand: <Image src="/nanoville-logo-horizontal.png" alt="nanoville" width={144} height={48} priority />,
     setup: () => <LocationScene />,
     scene: (session) => <LocationScene key={session.snapshot.id} session={session} />,
     workspace: (parts) => <GameWorkspace parts={parts} />,

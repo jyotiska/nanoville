@@ -9,23 +9,38 @@
         },
         "code": {
           "enum": [
-            "INVALID_REQUEST",
-            "INVALID_MODEL_RESPONSE",
+            "BACKEND_UNAVAILABLE",
+            "CANCELLED",
+            "CAPACITY",
+            "CONFLICT",
+            "CONTEXT_LIMIT",
+            "FORBIDDEN",
             "GENERATION_FAILED",
-            "MODEL_UNAVAILABLE",
+            "GIT_CONFLICT",
+            "GIT_FAILED",
+            "INVALID_MODEL_RESPONSE",
+            "INVALID_REQUEST",
+            "INVALID_SCAFFOLD",
+            "INVALID_STATE",
+            "JUDGE_CALL_BUDGET",
+            "JUDGE_INVALID_REPORT",
             "MODEL_NOT_FOUND",
             "MODEL_REQUEST_FAILED",
-            "TIMEOUT",
-            "CANCELLED",
-            "CONTEXT_LIMIT",
+            "MODEL_UNAVAILABLE",
             "NOT_FOUND",
-            "CONFLICT",
-            "INVALID_STATE",
-            "CAPACITY",
+            "NO_CHANGES",
+            "PR_ALREADY_INTEGRATED",
+            "PR_CONFLICT",
+            "PR_STALE_SOURCE",
+            "PR_STALE_TARGET",
             "RECOVERED",
+            "RUN_LIMIT",
+            "SCAFFOLD_UNAVAILABLE",
+            "SPEC_RESERVED",
+            "TIMEOUT",
             "VERSION_MISMATCH",
-            "FORBIDDEN",
-            "BACKEND_UNAVAILABLE"
+            "WORKSPACE_UNAVAILABLE",
+            "WRONG_BRANCH"
           ],
           "title": "Code",
           "type": "string"
@@ -41,6 +56,74 @@
         "requestId"
       ],
       "title": "APIError",
+      "type": "object"
+    },
+    "AcceptanceCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [
+            "todoist_inbox_create",
+            "notion_page_create",
+            "app_services_start",
+            "typeform_response_roundtrip",
+            "linear_issue_status",
+            "workshop_earliest_finish"
+          ],
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "detail": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Detail",
+          "type": "string"
+        },
+        "feasible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Feasible"
+        },
+        "optimalityGapMinutes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Optimalitygapminutes"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "status",
+        "detail"
+      ],
+      "title": "AcceptanceCheck",
       "type": "object"
     },
     "Agent": {
@@ -112,6 +195,210 @@
       "title": "Agent",
       "type": "object"
     },
+    "AgentScorecard": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "title": "Agentid",
+          "type": "string"
+        },
+        "criteria": {
+          "items": {
+            "$ref": "#/$defs/CriterionScore"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "title": "Criteria",
+          "type": "array"
+        }
+      },
+      "required": [
+        "agentId",
+        "criteria"
+      ],
+      "title": "AgentScorecard",
+      "type": "object"
+    },
+    "AppPlanLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "callsPerAttempt": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Callsperattempt"
+        },
+        "repeatedReadCalls": {
+          "minimum": 1,
+          "title": "Repeatedreadcalls",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "callsPerAttempt",
+        "repeatedReadCalls"
+      ],
+      "title": "AppPlanLimits",
+      "type": "object"
+    },
+    "ArtifactCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ready",
+            "missing",
+            "invalid",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size"
+        }
+      },
+      "required": [
+        "status",
+        "detail",
+        "size"
+      ],
+      "title": "ArtifactCheck",
+      "type": "object"
+    },
+    "BuildApplicationCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "title": "Revision",
+          "type": "string"
+        },
+        "startup": {
+          "$ref": "#/$defs/AcceptanceCheck"
+        },
+        "workflow": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AcceptanceCheck"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "checkpoint": {
+          "default": false,
+          "title": "Checkpoint",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "revision",
+        "startup",
+        "workflow",
+        "checkpoint"
+      ],
+      "title": "BuildApplicationCheck",
+      "type": "object"
+    },
+    "BuildRecovery": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "repeated_reads",
+            "no_progress",
+            "publication_blocked"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "deadlineAt": {
+          "title": "Deadlineat",
+          "type": "string"
+        },
+        "lastProgressAt": {
+          "title": "Lastprogressat",
+          "type": "string"
+        },
+        "discoveryRemaining": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Discoveryremaining"
+        }
+      },
+      "required": [
+        "reason",
+        "deadlineAt",
+        "lastProgressAt"
+      ],
+      "title": "BuildRecovery",
+      "type": "object"
+    },
+    "BuildStop": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "repeated_reads",
+            "no_progress",
+            "reported_blocker",
+            "revisit_limit",
+            "publication_blocked"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "recoveryCalls": {
+          "title": "Recoverycalls",
+          "type": "integer"
+        },
+        "lastProgressAt": {
+          "title": "Lastprogressat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "calls",
+        "recoveryCalls",
+        "lastProgressAt"
+      ],
+      "title": "BuildStop",
+      "type": "object"
+    },
     "CallMetrics": {
       "additionalProperties": false,
       "properties": {
@@ -145,6 +432,7 @@
           "enum": [
             "openai",
             "openrouter",
+            "jarvislabs",
             "ollama",
             "unknown"
           ],
@@ -332,6 +620,173 @@
       "title": "CallMetrics",
       "type": "object"
     },
+    "CampaignScore": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "title": "Condition",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "integer"
+        },
+        "graded": {
+          "title": "Graded",
+          "type": "integer"
+        },
+        "planned": {
+          "title": "Planned",
+          "type": "integer"
+        },
+        "ratePercent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ratepercent"
+        },
+        "pairedCount": {
+          "title": "Pairedcount",
+          "type": "integer"
+        },
+        "deltaPoints": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deltapoints"
+        }
+      },
+      "required": [
+        "condition",
+        "passed",
+        "graded",
+        "planned",
+        "ratePercent",
+        "pairedCount",
+        "deltaPoints"
+      ],
+      "title": "CampaignScore",
+      "type": "object"
+    },
+    "CampaignSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "createdAt": {
+          "title": "Createdat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "status",
+        "createdAt"
+      ],
+      "title": "CampaignSummary",
+      "type": "object"
+    },
+    "CampaignTrial": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "title": "Condition",
+          "type": "string"
+        },
+        "repeat": {
+          "title": "Repeat",
+          "type": "integer"
+        },
+        "sessionId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sessionid"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "reward": {
+          "anyOf": [
+            {
+              "enum": [
+                0,
+                1
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reward"
+        },
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Usage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wallTimeMs": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Walltimems"
+        }
+      },
+      "required": [
+        "condition",
+        "repeat",
+        "sessionId",
+        "status",
+        "reward",
+        "calls",
+        "usage",
+        "wallTimeMs"
+      ],
+      "title": "CampaignTrial",
+      "type": "object"
+    },
     "Catalog": {
       "additionalProperties": false,
       "properties": {
@@ -401,6 +856,1496 @@
         "action"
       ],
       "title": "Command",
+      "type": "object"
+    },
+    "CriterionScore": {
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "enum": [
+                "not_assessable",
+                "not_applicable"
+              ],
+              "type": "string"
+            }
+          ],
+          "title": "Score"
+        },
+        "explanation": {
+          "maxLength": 1600,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "evidenceIds": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Evidenceids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "score",
+        "explanation",
+        "evidenceIds"
+      ],
+      "title": "CriterionScore",
+      "type": "object"
+    },
+    "DeepSWECampaign": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "paused",
+            "finished",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error": {
+          "title": "Error",
+          "type": "string"
+        },
+        "manifest": {
+          "$ref": "#/$defs/DeepSWECampaignRequest"
+        },
+        "trials": {
+          "items": {
+            "$ref": "#/$defs/CampaignTrial"
+          },
+          "title": "Trials",
+          "type": "array"
+        },
+        "scores": {
+          "items": {
+            "$ref": "#/$defs/CampaignScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "callCeiling": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Callceiling"
+        },
+        "engineVersion": {
+          "title": "Engineversion",
+          "type": "string"
+        },
+        "promptVersion": {
+          "title": "Promptversion",
+          "type": "string"
+        },
+        "publicCheckProfile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PublicCheckPin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "error",
+        "manifest",
+        "trials",
+        "scores",
+        "callCeiling",
+        "engineVersion",
+        "promptVersion"
+      ],
+      "title": "DeepSWECampaign",
+      "type": "object"
+    },
+    "DeepSWECampaignRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "pattern": "^[a-zA-Z0-9-]{1,64}$",
+          "title": "Requestid",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "task": {
+          "$ref": "#/$defs/DeepSWETask"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/DeepSWECondition"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Conditions",
+          "type": "array"
+        },
+        "repeats": {
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Repeats",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "requestId",
+        "name",
+        "task",
+        "conditions",
+        "repeats",
+        "seed"
+      ],
+      "title": "DeepSWECampaignRequest",
+      "type": "object"
+    },
+    "DeepSWECatalog": {
+      "additionalProperties": false,
+      "properties": {
+        "task": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeepSWETask"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tasks": {
+          "items": {
+            "$ref": "#/$defs/DeepSWECatalogEntry"
+          },
+          "title": "Tasks",
+          "type": "array"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/chorus__harness__models__ModelInfo"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "problem": {
+          "$ref": "#/$defs/Problem"
+        },
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/Persona"
+          },
+          "title": "Agents",
+          "type": "array"
+        },
+        "model": {
+          "$ref": "#/$defs/chorus__harness__models__ModelInfo"
+        },
+        "callLimit": {
+          "title": "Calllimit",
+          "type": "integer"
+        },
+        "solvingSeconds": {
+          "title": "Solvingseconds",
+          "type": "integer"
+        },
+        "unavailableReason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unavailablereason"
+        },
+        "publicCheckProfile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PublicCheckPin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "task",
+        "tasks",
+        "models",
+        "problem",
+        "agents",
+        "model",
+        "callLimit",
+        "solvingSeconds",
+        "unavailableReason"
+      ],
+      "title": "DeepSWECatalog",
+      "type": "object"
+    },
+    "DeepSWECatalogEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/DeepSWETask"
+        },
+        "problem": {
+          "$ref": "#/$defs/Problem"
+        },
+        "publicCheckProfile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PublicCheckPin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "task",
+        "problem"
+      ],
+      "title": "DeepSWECatalogEntry",
+      "type": "object"
+    },
+    "DeepSWEComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline": {
+          "title": "Baseline",
+          "type": "string"
+        },
+        "candidate": {
+          "title": "Candidate",
+          "type": "string"
+        },
+        "paired": {
+          "title": "Paired",
+          "type": "integer"
+        },
+        "wins": {
+          "title": "Wins",
+          "type": "integer"
+        },
+        "losses": {
+          "title": "Losses",
+          "type": "integer"
+        },
+        "ties": {
+          "title": "Ties",
+          "type": "integer"
+        },
+        "baselinePlanned": {
+          "title": "Baselineplanned",
+          "type": "integer"
+        },
+        "candidatePlanned": {
+          "title": "Candidateplanned",
+          "type": "integer"
+        },
+        "baselinePercent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Baselinepercent"
+        },
+        "candidatePercent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Candidatepercent"
+        },
+        "deltaPoints": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deltapoints"
+        },
+        "changedSettings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Changedsettings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "baseline",
+        "candidate",
+        "paired",
+        "wins",
+        "losses",
+        "ties",
+        "baselinePlanned",
+        "candidatePlanned",
+        "baselinePercent",
+        "candidatePercent",
+        "deltaPoints",
+        "changedSettings"
+      ],
+      "title": "DeepSWEComparison",
+      "type": "object"
+    },
+    "DeepSWECondition": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "model": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "slots": {
+          "items": {
+            "$ref": "#/$defs/DeepSWESlot"
+          },
+          "maxItems": 15,
+          "minItems": 1,
+          "title": "Slots",
+          "type": "array"
+        },
+        "callLimit": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calllimit"
+        },
+        "solvingSeconds": {
+          "maximum": 86400,
+          "minimum": 1,
+          "title": "Solvingseconds",
+          "type": "integer"
+        },
+        "reasoningEffort": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoningeffort"
+        },
+        "publicChecks": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publicchecks"
+        }
+      },
+      "required": [
+        "name",
+        "model",
+        "slots",
+        "callLimit",
+        "solvingSeconds"
+      ],
+      "title": "DeepSWECondition",
+      "type": "object"
+    },
+    "DeepSWEFailureDiagnostic": {
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "enum": [
+            "startup",
+            "collection",
+            "execution",
+            "compilation"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        }
+      },
+      "required": [
+        "phase",
+        "category"
+      ],
+      "title": "DeepSWEFailureDiagnostic",
+      "type": "object"
+    },
+    "DeepSWERequest": {
+      "additionalProperties": false,
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/DeepSWETask"
+        },
+        "condition": {
+          "$ref": "#/$defs/DeepSWECondition"
+        }
+      },
+      "required": [
+        "task",
+        "condition"
+      ],
+      "title": "DeepSWERequest",
+      "type": "object"
+    },
+    "DeepSWEResult": {
+      "additionalProperties": false,
+      "properties": {
+        "reward": {
+          "enum": [
+            0,
+            1
+          ],
+          "title": "Reward",
+          "type": "integer"
+        },
+        "tests": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tests"
+        },
+        "passed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Passed"
+        },
+        "failed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failed"
+        },
+        "compilationFailure": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compilationfailure"
+        },
+        "failureDiagnostic": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeepSWEFailureDiagnostic"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "reward",
+        "tests",
+        "passed",
+        "failed",
+        "compilationFailure"
+      ],
+      "title": "DeepSWEResult",
+      "type": "object"
+    },
+    "DeepSWEReviewAssignment": {
+      "additionalProperties": false,
+      "properties": {
+        "recipientSlot": {
+          "maximum": 15,
+          "minimum": 1,
+          "title": "Recipientslot",
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "question": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recipientSlot",
+        "path",
+        "question"
+      ],
+      "title": "DeepSWEReviewAssignment",
+      "type": "object"
+    },
+    "DeepSWERun": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeepSWECondition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "task": {
+          "$ref": "#/$defs/DeepSWETask"
+        },
+        "callLimit": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calllimit"
+        },
+        "solvingSeconds": {
+          "title": "Solvingseconds",
+          "type": "integer"
+        },
+        "callsReserved": {
+          "default": 0,
+          "title": "Callsreserved",
+          "type": "integer"
+        },
+        "planCallsReserved": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Plancallsreserved",
+          "type": "object"
+        },
+        "deadlineAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadlineat"
+        },
+        "stopReason": {
+          "anyOf": [
+            {
+              "enum": [
+                "call_limit",
+                "deadline",
+                "plan_stalled",
+                "build_stalled"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stopreason"
+        },
+        "patchDigest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Patchdigest"
+        },
+        "submittedTree": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Submittedtree"
+        },
+        "verificationAttempts": {
+          "default": 0,
+          "title": "Verificationattempts",
+          "type": "integer"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeepSWEResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "condition",
+        "task",
+        "callLimit",
+        "solvingSeconds",
+        "callsReserved",
+        "deadlineAt",
+        "stopReason",
+        "patchDigest",
+        "submittedTree",
+        "verificationAttempts",
+        "result"
+      ],
+      "title": "DeepSWERun",
+      "type": "object"
+    },
+    "DeepSWESlot": {
+      "additionalProperties": false,
+      "properties": {
+        "guidance": {
+          "enum": [
+            "neutral",
+            "role",
+            "full"
+          ],
+          "title": "Guidance",
+          "type": "string"
+        },
+        "profileId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profileid"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "reasoningEffort": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoningeffort"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeepSWEReviewAssignment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guidance",
+        "profileId",
+        "model"
+      ],
+      "title": "DeepSWESlot",
+      "type": "object"
+    },
+    "DeepSWETask": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "datasetCommit": {
+          "title": "Datasetcommit",
+          "type": "string"
+        },
+        "baseCommit": {
+          "title": "Basecommit",
+          "type": "string"
+        },
+        "baseTree": {
+          "title": "Basetree",
+          "type": "string"
+        },
+        "image": {
+          "title": "Image",
+          "type": "string"
+        },
+        "verifierImage": {
+          "title": "Verifierimage",
+          "type": "string"
+        },
+        "platform": {
+          "title": "Platform",
+          "type": "string"
+        },
+        "pierVersion": {
+          "title": "Pierversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "datasetCommit",
+        "baseCommit",
+        "baseTree",
+        "image",
+        "verifierImage",
+        "platform",
+        "pierVersion"
+      ],
+      "title": "DeepSWETask",
+      "type": "object"
+    },
+    "Deliverable": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "file",
+            "repository",
+            "unavailable"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "format": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Format",
+          "type": "string"
+        },
+        "formatSource": {
+          "enum": [
+            "explicit",
+            "inferred"
+          ],
+          "title": "Formatsource",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "primary": {
+          "title": "Primary",
+          "type": "boolean"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "path",
+        "format",
+        "formatSource",
+        "description",
+        "primary",
+        "required"
+      ],
+      "title": "Deliverable",
+      "type": "object"
+    },
+    "DeliverablePlan": {
+      "additionalProperties": false,
+      "properties": {
+        "outputs": {
+          "items": {
+            "$ref": "#/$defs/Deliverable"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Outputs",
+          "type": "array"
+        },
+        "acceptanceCriteria": {
+          "items": {
+            "maxLength": 240,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Acceptancecriteria",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "maxLength": 240,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Assumptions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outputs",
+        "acceptanceCriteria",
+        "assumptions"
+      ],
+      "title": "DeliverablePlan",
+      "type": "object"
+    },
+    "ExperimentCatalog": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "default": "1",
+          "title": "Version",
+          "type": "string"
+        },
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/Persona"
+          },
+          "title": "Agents",
+          "type": "array"
+        },
+        "problems": {
+          "items": {
+            "$ref": "#/$defs/Problem"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/chorus__harness__models__ModelInfo"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "defaultModel": {
+          "default": "deepseek-v4.1-flash-1017",
+          "title": "Defaultmodel",
+          "type": "string"
+        },
+        "customStatementMaxBytes": {
+          "default": 12000,
+          "title": "Customstatementmaxbytes",
+          "type": "integer"
+        },
+        "publicCheckProfile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PublicCheckPin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "version",
+        "agents",
+        "problems",
+        "models",
+        "defaultModel",
+        "customStatementMaxBytes"
+      ],
+      "title": "ExperimentCatalog",
+      "type": "object"
+    },
+    "ExperimentConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "problemId": {
+          "title": "Problemid",
+          "type": "string"
+        },
+        "customStatement": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Customstatement"
+        },
+        "participantIds": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 15,
+          "minItems": 1,
+          "title": "Participantids",
+          "type": "array"
+        },
+        "model": {
+          "default": "deepseek-v4.1-flash-1017",
+          "title": "Model",
+          "type": "string"
+        },
+        "judgeModel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Judgemodel"
+        },
+        "reasoningEffort": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoningeffort"
+        },
+        "teamGenerationId": {
+          "anyOf": [
+            {
+              "maxLength": 36,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Teamgenerationid"
+        },
+        "publicChecks": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publicchecks"
+        }
+      },
+      "required": [
+        "problemId",
+        "customStatement",
+        "participantIds",
+        "model",
+        "judgeModel",
+        "teamGenerationId"
+      ],
+      "title": "ExperimentConfig",
+      "type": "object"
+    },
+    "ExperimentReport": {
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "maxLength": 3500,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "application": {
+          "items": {
+            "$ref": "#/$defs/CriterionScore"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "title": "Application",
+          "type": "array"
+        },
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/AgentScorecard"
+          },
+          "title": "Agents",
+          "type": "array"
+        },
+        "collaboration": {
+          "items": {
+            "$ref": "#/$defs/CriterionScore"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "title": "Collaboration",
+          "type": "array"
+        },
+        "missingWork": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missingwork",
+          "type": "array"
+        }
+      },
+      "required": [
+        "summary",
+        "application",
+        "agents",
+        "collaboration",
+        "missingWork"
+      ],
+      "title": "ExperimentReport",
+      "type": "object"
+    },
+    "ExperimentRepository": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "metadataPath": {
+          "title": "Metadatapath",
+          "type": "string"
+        },
+        "baselineCommit": {
+          "title": "Baselinecommit",
+          "type": "string"
+        },
+        "mainCommit": {
+          "title": "Maincommit",
+          "type": "string"
+        },
+        "worktrees": {
+          "items": {
+            "$ref": "#/$defs/ExperimentWorktree"
+          },
+          "title": "Worktrees",
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "metadataPath",
+        "baselineCommit",
+        "mainCommit",
+        "worktrees"
+      ],
+      "title": "ExperimentRepository",
+      "type": "object"
+    },
+    "ExperimentState": {
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "default": "plan",
+          "enum": [
+            "plan",
+            "build",
+            "judge",
+            "verify"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "planningCompletions": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PlanningCompletion"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Planningcompletions"
+        },
+        "majority": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Majority"
+        },
+        "votes": {
+          "items": {
+            "$ref": "#/$defs/PlanningCompletion"
+          },
+          "title": "Votes",
+          "type": "array"
+        },
+        "repository": {
+          "$ref": "#/$defs/ExperimentRepository"
+        },
+        "frozen": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrozenExperiment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "judgeAttempts": {
+          "default": 0,
+          "title": "Judgeattempts",
+          "type": "integer"
+        },
+        "report": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExperimentReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "judgeEvidenceRepair": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JudgeEvidenceRepair"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rubric": {
+          "default": "application-v1",
+          "enum": [
+            "application-v1",
+            "deliverable-v1",
+            "deepswe-v1"
+          ],
+          "title": "Rubric",
+          "type": "string"
+        },
+        "deliverablePlan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeliverablePlan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "deepswe": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeepSWERun"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "publicCheckProfile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PublicCheckPin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "appPlanLimits": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AppPlanLimits"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "buildApplicationChecks": {
+          "items": {
+            "$ref": "#/$defs/BuildApplicationCheck"
+          },
+          "title": "Buildapplicationchecks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "phase",
+        "planningCompletions",
+        "majority",
+        "votes",
+        "repository",
+        "frozen",
+        "judgeAttempts",
+        "report",
+        "rubric",
+        "deliverablePlan",
+        "deepswe"
+      ],
+      "title": "ExperimentState",
+      "type": "object"
+    },
+    "ExperimentTasks": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "markdown": {
+          "title": "Markdown",
+          "type": "string"
+        },
+        "completed": {
+          "title": "Completed",
+          "type": "integer"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision",
+        "markdown",
+        "completed",
+        "total"
+      ],
+      "title": "ExperimentTasks",
+      "type": "object"
+    },
+    "ExperimentUsageReport": {
+      "additionalProperties": false,
+      "properties": {
+        "agents": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Usage"
+          },
+          "title": "Agents",
+          "type": "object"
+        },
+        "participants": {
+          "$ref": "#/$defs/Usage"
+        },
+        "judge": {
+          "$ref": "#/$defs/Usage"
+        },
+        "total": {
+          "$ref": "#/$defs/Usage"
+        },
+        "wallTimeMs": {
+          "title": "Walltimems",
+          "type": "integer"
+        },
+        "teamGeneration": {
+          "$ref": "#/$defs/Usage"
+        }
+      },
+      "required": [
+        "agents",
+        "participants",
+        "judge",
+        "total",
+        "wallTimeMs",
+        "teamGeneration"
+      ],
+      "title": "ExperimentUsageReport",
+      "type": "object"
+    },
+    "ExperimentWorktree": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "title": "Agentid",
+          "type": "string"
+        },
+        "branch": {
+          "title": "Branch",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agentId",
+        "branch",
+        "path"
+      ],
+      "title": "ExperimentWorktree",
       "type": "object"
     },
     "FinalJudgement": {
@@ -481,6 +2426,259 @@
       "title": "FinalJudgement",
       "type": "object"
     },
+    "FrozenExperiment": {
+      "additionalProperties": false,
+      "properties": {
+        "mainCommit": {
+          "title": "Maincommit",
+          "type": "string"
+        },
+        "specRevision": {
+          "title": "Specrevision",
+          "type": "integer"
+        },
+        "evidenceThrough": {
+          "title": "Evidencethrough",
+          "type": "integer"
+        },
+        "artifactChecks": {
+          "items": {
+            "$ref": "#/$defs/ArtifactCheck"
+          },
+          "title": "Artifactchecks",
+          "type": "array"
+        },
+        "publicChecks": {
+          "items": {
+            "$ref": "#/$defs/PublicCheckSummary"
+          },
+          "title": "Publicchecks",
+          "type": "array"
+        },
+        "acceptanceCheck": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AcceptanceCheck"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "repositoryIntegration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrozenRepositoryIntegration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "mainCommit",
+        "specRevision",
+        "evidenceThrough",
+        "artifactChecks"
+      ],
+      "title": "FrozenExperiment",
+      "type": "object"
+    },
+    "FrozenRepositoryIntegration": {
+      "additionalProperties": false,
+      "properties": {
+        "mainChanges": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrozenWorktreeChanges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "worktrees": {
+          "items": {
+            "$ref": "#/$defs/FrozenWorkerIntegration"
+          },
+          "title": "Worktrees",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mainChanges",
+        "worktrees"
+      ],
+      "title": "FrozenRepositoryIntegration",
+      "type": "object"
+    },
+    "FrozenWorkerIntegration": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "title": "Agentid",
+          "type": "string"
+        },
+        "branch": {
+          "title": "Branch",
+          "type": "string"
+        },
+        "tipCommit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tipcommit"
+        },
+        "aheadOfMainCount": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Aheadofmaincount"
+        },
+        "changes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrozenWorktreeChanges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "syncPending": {
+          "title": "Syncpending",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "agentId",
+        "branch",
+        "tipCommit",
+        "aheadOfMainCount",
+        "changes",
+        "syncPending"
+      ],
+      "title": "FrozenWorkerIntegration",
+      "type": "object"
+    },
+    "FrozenWorktreeChanges": {
+      "additionalProperties": false,
+      "properties": {
+        "trackedChangeCount": {
+          "minimum": 0,
+          "title": "Trackedchangecount",
+          "type": "integer"
+        },
+        "untrackedFileCount": {
+          "minimum": 0,
+          "title": "Untrackedfilecount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trackedChangeCount",
+        "untrackedFileCount"
+      ],
+      "title": "FrozenWorktreeChanges",
+      "type": "object"
+    },
+    "GeneratedPersona": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "domain": {
+          "title": "Domain",
+          "type": "string"
+        },
+        "introduction": {
+          "title": "Introduction",
+          "type": "string"
+        },
+        "personality": {
+          "title": "Personality",
+          "type": "string"
+        },
+        "traits": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Traits",
+          "type": "array"
+        },
+        "strengths": {
+          "title": "Strengths",
+          "type": "string"
+        },
+        "weaknesses": {
+          "title": "Weaknesses",
+          "type": "string"
+        },
+        "avatarBrief": {
+          "title": "Avatarbrief",
+          "type": "string"
+        },
+        "avatarVersion": {
+          "default": "1",
+          "title": "Avatarversion",
+          "type": "string"
+        },
+        "generationId": {
+          "title": "Generationid",
+          "type": "string"
+        },
+        "avatarId": {
+          "title": "Avatarid",
+          "type": "string"
+        },
+        "systemPrompt": {
+          "title": "Systemprompt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "domain",
+        "introduction",
+        "personality",
+        "traits",
+        "strengths",
+        "weaknesses",
+        "avatarBrief",
+        "avatarVersion",
+        "generationId",
+        "avatarId",
+        "systemPrompt"
+      ],
+      "title": "GeneratedPersona",
+      "type": "object"
+    },
     "Grade": {
       "additionalProperties": false,
       "properties": {
@@ -556,7 +2754,7 @@
           "type": "array"
         },
         "defaultModel": {
-          "default": "gpt-6-luna",
+          "default": "deepseek-v4.1-flash-1017",
           "title": "Defaultmodel",
           "type": "string"
         }
@@ -585,7 +2783,10 @@
             "start",
             "pause",
             "resume",
-            "stop"
+            "stop",
+            "kill",
+            "retry_judge",
+            "retry_verification"
           ],
           "title": "Action",
           "type": "string"
@@ -616,7 +2817,7 @@
             "type": "string"
           },
           "maxItems": 50,
-          "minItems": 2,
+          "minItems": 1,
           "title": "Participantids",
           "type": "array"
         },
@@ -629,9 +2830,41 @@
           "type": "array"
         },
         "model": {
-          "default": "gpt-6-luna",
+          "default": "deepseek-v4.1-flash-1017",
           "title": "Model",
           "type": "string"
+        },
+        "judgeModel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Judgemodel"
+        },
+        "reasoningEffort": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoningeffort"
         },
         "maxTurnsPerAgent": {
           "default": 10,
@@ -641,7 +2874,7 @@
           "type": "integer"
         },
         "judgeEnabled": {
-          "default": true,
+          "default": false,
           "title": "Judgeenabled",
           "type": "boolean"
         },
@@ -686,6 +2919,7 @@
         "participantIds",
         "adversaryIds",
         "model",
+        "judgeModel",
         "maxTurnsPerAgent",
         "judgeEnabled",
         "maxCallsPerTurn",
@@ -716,7 +2950,63 @@
           "$ref": "#/$defs/HarnessCommand"
         },
         "usage": {
-          "$ref": "#/$defs/UsageReport"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExperimentUsageReport"
+            },
+            {
+              "$ref": "#/$defs/UsageReport"
+            }
+          ],
+          "title": "Usage"
+        },
+        "experimentCatalog": {
+          "$ref": "#/$defs/ExperimentCatalog"
+        },
+        "experimentConfig": {
+          "$ref": "#/$defs/ExperimentConfig"
+        },
+        "campaignSummary": {
+          "$ref": "#/$defs/CampaignSummary"
+        },
+        "deepsweComparison": {
+          "$ref": "#/$defs/DeepSWEComparison"
+        },
+        "deepsweRequest": {
+          "$ref": "#/$defs/DeepSWERequest"
+        },
+        "deepsweCampaign": {
+          "$ref": "#/$defs/DeepSWECampaign"
+        },
+        "deepsweCatalog": {
+          "$ref": "#/$defs/DeepSWECatalog"
+        },
+        "teamGeneration": {
+          "$ref": "#/$defs/TeamGeneration"
+        },
+        "teamGenerationRequest": {
+          "$ref": "#/$defs/TeamGenerationRequest"
+        },
+        "repositoryTree": {
+          "$ref": "#/$defs/RepositoryTree"
+        },
+        "repositoryFile": {
+          "$ref": "#/$defs/RepositoryFile"
+        },
+        "repositoryCommitDiff": {
+          "$ref": "#/$defs/RepositoryCommitDiff"
+        },
+        "experimentTasks": {
+          "$ref": "#/$defs/ExperimentTasks"
+        },
+        "workspaceRuntime": {
+          "$ref": "#/$defs/WorkspaceRuntime"
+        },
+        "workspaceAction": {
+          "$ref": "#/$defs/WorkspaceAction"
+        },
+        "terminalTicket": {
+          "$ref": "#/$defs/TerminalTicket"
         }
       },
       "required": [
@@ -725,7 +3015,23 @@
         "snapshot",
         "page",
         "command",
-        "usage"
+        "usage",
+        "experimentCatalog",
+        "experimentConfig",
+        "campaignSummary",
+        "deepsweComparison",
+        "deepsweRequest",
+        "deepsweCampaign",
+        "deepsweCatalog",
+        "teamGeneration",
+        "teamGenerationRequest",
+        "repositoryTree",
+        "repositoryFile",
+        "repositoryCommitDiff",
+        "experimentTasks",
+        "workspaceRuntime",
+        "workspaceAction",
+        "terminalTicket"
       ],
       "title": "HarnessContracts",
       "type": "object"
@@ -775,7 +3081,14 @@
         },
         "agents": {
           "items": {
-            "$ref": "#/$defs/Persona"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GeneratedPersona"
+              },
+              {
+                "$ref": "#/$defs/Persona"
+              }
+            ]
           },
           "title": "Agents",
           "type": "array"
@@ -795,7 +3108,11 @@
             "reviewing",
             "paused",
             "completed",
-            "stopped"
+            "stopped",
+            "stopping",
+            "killed",
+            "judge_failed",
+            "verify_failed"
           ],
           "title": "Status",
           "type": "string"
@@ -870,6 +3187,17 @@
           ],
           "default": null
         },
+        "experiment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExperimentState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "error": {
           "default": "",
           "title": "Error",
@@ -906,6 +3234,7 @@
         "frozenSequence",
         "verification",
         "report",
+        "experiment",
         "error",
         "createdAt",
         "updatedAt"
@@ -947,6 +3276,27 @@
         "text"
       ],
       "title": "Journal",
+      "type": "object"
+    },
+    "JudgeEvidenceRepair": {
+      "additionalProperties": false,
+      "properties": {
+        "removedCitations": {
+          "minimum": 1,
+          "title": "Removedcitations",
+          "type": "integer"
+        },
+        "unassessedScores": {
+          "minimum": 0,
+          "title": "Unassessedscores",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "removedCitations",
+        "unassessedScores"
+      ],
+      "title": "JudgeEvidenceRepair",
       "type": "object"
     },
     "JudgeReport": {
@@ -1136,6 +3486,65 @@
       "title": "Personality",
       "type": "object"
     },
+    "PlanningCompletion": {
+      "additionalProperties": false,
+      "properties": {
+        "agentId": {
+          "title": "Agentid",
+          "type": "string"
+        },
+        "specRevision": {
+          "title": "Specrevision",
+          "type": "integer"
+        },
+        "createdAt": {
+          "title": "Createdat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agentId",
+        "specRevision",
+        "createdAt"
+      ],
+      "title": "PlanningCompletion",
+      "type": "object"
+    },
+    "PlanningStop": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "repeated_reads",
+            "repeated_rejections",
+            "no_progress",
+            "call_limit"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "calls": {
+          "title": "Calls",
+          "type": "integer"
+        },
+        "repeatedReadCalls": {
+          "title": "Repeatedreadcalls",
+          "type": "integer"
+        },
+        "lastProgressAt": {
+          "title": "Lastprogressat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "calls",
+        "repeatedReadCalls",
+        "lastProgressAt"
+      ],
+      "title": "PlanningStop",
+      "type": "object"
+    },
     "Problem": {
       "additionalProperties": false,
       "properties": {
@@ -1183,6 +3592,162 @@
         "version"
       ],
       "title": "Problem",
+      "type": "object"
+    },
+    "PublicCheckCommand": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "argv": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 24,
+          "minItems": 1,
+          "title": "Argv",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "argv"
+      ],
+      "title": "PublicCheckCommand",
+      "type": "object"
+    },
+    "PublicCheckPin": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/PublicCheckProfile"
+        },
+        "policy": {
+          "const": "agent-requested-v1",
+          "default": "agent-requested-v1",
+          "title": "Policy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "profile",
+        "policy"
+      ],
+      "title": "PublicCheckPin",
+      "type": "object"
+    },
+    "PublicCheckProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "image": {
+          "pattern": "^[A-Za-z0-9._/:\\-]+@sha256:[0-9a-f]{64}$",
+          "title": "Image",
+          "type": "string"
+        },
+        "platform": {
+          "enum": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "commands": {
+          "items": {
+            "$ref": "#/$defs/PublicCheckCommand"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Commands",
+          "type": "array"
+        },
+        "timeoutSeconds": {
+          "default": 45,
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Timeoutseconds",
+          "type": "integer"
+        },
+        "maxRuns": {
+          "default": 12,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Maxruns",
+          "type": "integer"
+        },
+        "feedbackOnMerge": {
+          "default": false,
+          "title": "Feedbackonmerge",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "image",
+        "platform",
+        "commands",
+        "timeoutSeconds",
+        "maxRuns"
+      ],
+      "title": "PublicCheckProfile",
+      "type": "object"
+    },
+    "PublicCheckSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "checkId": {
+          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+          "title": "Checkid",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "unchecked",
+            "passed",
+            "failed",
+            "timed_out",
+            "unavailable",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "recordId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recordid"
+        }
+      },
+      "required": [
+        "checkId",
+        "status",
+        "recordId"
+      ],
+      "title": "PublicCheckSummary",
       "type": "object"
     },
     "Record": {
@@ -1260,6 +3825,113 @@
         "hasMore"
       ],
       "title": "RecordPage",
+      "type": "object"
+    },
+    "RepositoryCommitDiff": {
+      "additionalProperties": false,
+      "properties": {
+        "patch": {
+          "title": "Patch",
+          "type": "string"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "patch",
+        "truncated"
+      ],
+      "title": "RepositoryCommitDiff",
+      "type": "object"
+    },
+    "RepositoryEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "directory",
+            "file",
+            "link",
+            "submodule"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "kind"
+      ],
+      "title": "RepositoryEntry",
+      "type": "object"
+    },
+    "RepositoryFile": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "text",
+            "binary",
+            "too_large"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Content"
+        }
+      },
+      "required": [
+        "status",
+        "size",
+        "content"
+      ],
+      "title": "RepositoryFile",
+      "type": "object"
+    },
+    "RepositoryTree": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "title": "Revision",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/RepositoryEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "revision",
+        "entries",
+        "truncated"
+      ],
+      "title": "RepositoryTree",
       "type": "object"
     },
     "Requirement": {
@@ -1574,23 +4246,38 @@
           "anyOf": [
             {
               "enum": [
-                "INVALID_REQUEST",
-                "INVALID_MODEL_RESPONSE",
+                "BACKEND_UNAVAILABLE",
+                "CANCELLED",
+                "CAPACITY",
+                "CONFLICT",
+                "CONTEXT_LIMIT",
+                "FORBIDDEN",
                 "GENERATION_FAILED",
-                "MODEL_UNAVAILABLE",
+                "GIT_CONFLICT",
+                "GIT_FAILED",
+                "INVALID_MODEL_RESPONSE",
+                "INVALID_REQUEST",
+                "INVALID_SCAFFOLD",
+                "INVALID_STATE",
+                "JUDGE_CALL_BUDGET",
+                "JUDGE_INVALID_REPORT",
                 "MODEL_NOT_FOUND",
                 "MODEL_REQUEST_FAILED",
-                "TIMEOUT",
-                "CANCELLED",
-                "CONTEXT_LIMIT",
+                "MODEL_UNAVAILABLE",
                 "NOT_FOUND",
-                "CONFLICT",
-                "INVALID_STATE",
-                "CAPACITY",
+                "NO_CHANGES",
+                "PR_ALREADY_INTEGRATED",
+                "PR_CONFLICT",
+                "PR_STALE_SOURCE",
+                "PR_STALE_TARGET",
                 "RECOVERED",
+                "RUN_LIMIT",
+                "SCAFFOLD_UNAVAILABLE",
+                "SPEC_RESERVED",
+                "TIMEOUT",
                 "VERSION_MISMATCH",
-                "FORBIDDEN",
-                "BACKEND_UNAVAILABLE"
+                "WORKSPACE_UNAVAILABLE",
+                "WRONG_BRANCH"
               ],
               "type": "string"
             },
@@ -1666,6 +4353,95 @@
         "reasons"
       ],
       "title": "StatChange",
+      "type": "object"
+    },
+    "TaskGap": {
+      "additionalProperties": false,
+      "properties": {
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task",
+        "reason"
+      ],
+      "title": "TaskGap",
+      "type": "object"
+    },
+    "TeamGeneration": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/GeneratedPersona"
+          },
+          "maxItems": 5,
+          "minItems": 3,
+          "title": "Agents",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "agents"
+      ],
+      "title": "TeamGeneration",
+      "type": "object"
+    },
+    "TeamGenerationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "problemId": {
+          "title": "Problemid",
+          "type": "string"
+        },
+        "customStatement": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Customstatement"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        }
+      },
+      "required": [
+        "problemId",
+        "customStatement",
+        "model"
+      ],
+      "title": "TeamGenerationRequest",
+      "type": "object"
+    },
+    "TerminalTicket": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "TerminalTicket",
       "type": "object"
     },
     "TokenUsage": {
@@ -2112,6 +4888,48 @@
           "title": "Reason",
           "type": "string"
         },
+        "failureCode": {
+          "anyOf": [
+            {
+              "const": "CONTEXT_LIMIT",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failurecode"
+        },
+        "currentTask": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currenttask"
+        },
+        "reportedStatus": {
+          "anyOf": [
+            {
+              "enum": [
+                "working",
+                "waiting",
+                "blocked"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reportedstatus"
+        },
         "turnStartedAt": {
           "anyOf": [
             {
@@ -2123,6 +4941,52 @@
           ],
           "default": null,
           "title": "Turnstartedat"
+        },
+        "remainingTasks": {
+          "items": {
+            "$ref": "#/$defs/TaskGap"
+          },
+          "title": "Remainingtasks",
+          "type": "array"
+        },
+        "planningStop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanningStop"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "buildStop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildStop"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "buildRecovery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildRecovery"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "boardDeliveredThrough": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Boarddeliveredthrough",
+          "type": "integer"
         }
       },
       "required": [
@@ -2139,9 +5003,140 @@
         "repairsUsed",
         "boardCursor",
         "reason",
-        "turnStartedAt"
+        "failureCode",
+        "currentTask",
+        "reportedStatus",
+        "turnStartedAt",
+        "remainingTasks"
       ],
       "title": "Worker",
+      "type": "object"
+    },
+    "WorkspaceAction": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "run",
+            "stop",
+            "reset",
+            "forward"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "port": {
+          "anyOf": [
+            {
+              "maximum": 65535,
+              "minimum": 1024,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Port"
+        }
+      },
+      "required": [
+        "action",
+        "port"
+      ],
+      "title": "WorkspaceAction",
+      "type": "object"
+    },
+    "WorkspacePort": {
+      "additionalProperties": false,
+      "properties": {
+        "port": {
+          "title": "Port",
+          "type": "integer"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "port",
+        "url"
+      ],
+      "title": "WorkspacePort",
+      "type": "object"
+    },
+    "WorkspaceRuntime": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "availableRevision": {
+          "title": "Availablerevision",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "state": {
+          "default": "stopped",
+          "enum": [
+            "stopped",
+            "starting",
+            "running",
+            "failed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "logs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Logs",
+          "type": "object"
+        },
+        "forwards": {
+          "items": {
+            "$ref": "#/$defs/WorkspacePort"
+          },
+          "title": "Forwards",
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "availableRevision",
+        "revision",
+        "state",
+        "error",
+        "logs",
+        "forwards"
+      ],
+      "title": "WorkspaceRuntime",
       "type": "object"
     },
     "chorus__contracts__ModelInfo": {
@@ -2160,7 +5155,8 @@
           "enum": [
             "ollama",
             "openai",
-            "openrouter"
+            "openrouter",
+            "jarvislabs"
           ],
           "title": "Provider",
           "type": "string"
@@ -2200,6 +5196,11 @@
           ],
           "default": null,
           "title": "Unavailablereason"
+        },
+        "hiddenFromPicker": {
+          "default": false,
+          "title": "Hiddenfrompicker",
+          "type": "boolean"
         }
       },
       "required": [
@@ -2228,7 +5229,8 @@
           "enum": [
             "ollama",
             "openai",
-            "openrouter"
+            "openrouter",
+            "jarvislabs"
           ],
           "title": "Provider",
           "type": "string"
@@ -2268,6 +5270,11 @@
           ],
           "default": null,
           "title": "Compatibilitynote"
+        },
+        "hiddenFromPicker": {
+          "default": false,
+          "title": "Hiddenfrompicker",
+          "type": "boolean"
         }
       },
       "required": [

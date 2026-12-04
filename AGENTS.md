@@ -18,7 +18,7 @@ Read relevant installed Next.js guides in `node_modules/next/dist/docs/` before 
 
 ## Behavioral invariants
 
-Luna is the default. Each problem auto-selects its five relevant agents; the observer may edit the roster before starting. Rerenders/catalog refreshes cannot overwrite edits. A problem switch initializes its own roster. Turn caps are per agent; show current turn, cap, and completed cycles.
+Use the benchmark catalog's default model. Each problem auto-selects its five relevant agents; the observer may edit the roster before starting. Rerenders/catalog refreshes cannot overwrite edits. A problem switch initializes its own roster. Turn caps are per agent; show current turn, cap, and completed cycles.
 
 The board stays flat. Each post is one or two sentences, <=60 words/400 characters; reactions use selected @FirstName mentions and share the three-post-per-turn allowance. Energy/confidence and floating stat effects are absent from new sessions.
 

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { pixelSprite } from "./agent-art";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { HarnessClient, type HarnessRecord, type Persona } from "@/api/chorus/harness-client";
 import type { SceneProps } from "@/api/chorus/harness-workspace";
 import { locations, type LocationId } from "@/data/scenarios";
@@ -70,7 +70,7 @@ export function GameScene({ agents, locationId, session }: { agents: Persona[]; 
   return <>
     <div className={styles.sceneToolbar}><strong>{location.name}</strong><span>{agents.length} characters{zones.length > 1 ? ` · ${zones.length} rooms` : ""}</span><label>Scene zoom <input aria-label="Scene zoom" type="range" min="0.65" max="1.5" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} /></label><button type="button" onClick={() => { setZoom(1); viewport.current?.scrollTo({ left: 0, top: 0 }); }}>Reset view</button></div>
     <div className={styles.viewport} ref={viewport} tabIndex={0} aria-label="World camera; scroll to explore rooms">
-      <div className={styles.rooms} style={{ width: `${zoom * 100}%`, minWidth: `${Math.max(520, zones.length > 1 ? 1100 : 520) * zoom}px`, gridTemplateColumns: zones.length > 1 ? "repeat(2, minmax(0, 1fr))" : "1fr" }}>
+      <div className={styles.rooms} data-multiple={zones.length > 1} style={{ "--scene-zoom": zoom } as CSSProperties}>
         {zones.map((members, zone) => <div key={zone} className={styles.room} style={{ backgroundImage: `url(${location.image})` }} aria-label={`${location.name}, room ${zone + 1}`}>
           {zones.length > 1 && <span className={styles.roomLabel}>Room {zone + 1}</span>}
           {members.map((agent, index) => {

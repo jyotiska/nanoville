@@ -12,9 +12,10 @@ test.beforeEach(async ({ request }) => {
   }
 });
 
-test("Luna defaults, relevant agents auto-select, and user edits survive renders", async ({ page }) => {
+test("the catalog model defaults, relevant agents auto-select, and user edits survive renders", async ({ page, request }) => {
+  const catalog = await (await request.get("/api/chorus/v2/catalog")).json();
   await page.goto("/");
-  await expect(page.getByRole("combobox", { name: "Model", exact: true })).toHaveValue("gpt-6-luna");
+  await expect(page.getByRole("combobox", { name: "Model", exact: true })).toHaveValue(catalog.defaultModel);
   await expect(page.getByRole("checkbox", { name: /^Select / })).toHaveCount(50);
   await expect(page.getByRole("checkbox", { name: "Select Alex", exact: true })).toBeChecked();
   await page.getByRole("checkbox", { name: "Select Alex", exact: true }).uncheck();
@@ -35,6 +36,7 @@ test("actual tool loop completes with concise mentions, summaries, usage, and fi
   await page.getByRole("combobox", { name: "Problem", exact: true }).selectOption("production-mix");
   await page.getByRole("combobox", { name: "Model", exact: true }).selectOption("qwen3.5:4b-mlx");
   await page.getByRole("spinbutton", { name: "Turns per agent" }).fill("1");
+  await page.getByRole("checkbox", { name: "Final judge" }).check();
   await page.getByRole("button", { name: "Start session", exact: true }).click();
   await expect(page.getByText("Solution correct", { exact: true })).toBeVisible({ timeout: 35000 });
   await expect(page.getByText("The team produced a checked shared solution.", { exact: true })).toBeVisible();
@@ -55,12 +57,9 @@ test("actual tool loop completes with concise mentions, summaries, usage, and fi
   }
   await page.getByRole("button", { name: /Drew/ }).filter({ has: page.locator("progress") }).click();
   await expect(page.getByRole("dialog", { name: "Drew details" })).toBeVisible();
-  await page.getByRole("tab", { name: "Conversation", exact: true }).click();
-  await expect(page.getByRole("dialog").locator("article")).not.toHaveCount(0);
   await page.getByRole("tab", { name: "Reasoning summaries" }).click();
   await expect(page.getByText("Published validated work only.", { exact: true })).toBeVisible();
-  await page.getByRole("tab", { name: "Calls", exact: true }).click();
-  await expect(page.getByRole("dialog").getByText("costSource", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Drew details" }).getByRole("tab")).toHaveText(["Profile", "Reasoning summaries"]);
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.reload();
   await expect(page.getByText("Solution correct", { exact: true })).toBeVisible();
@@ -96,8 +95,17 @@ test("fifty-agent roster is complete, artwork loads, and narrow screens contain 
 });
 
 test("setup keeps location choices without a preview and carries them into sessions", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
   await page.goto("/");
   await expect(page.getByRole("group", { name: "Choose a location" })).toBeVisible();
+  const startSession = page.getByRole("button", { name: "Start session", exact: true });
+  await expect(startSession).toBeInViewport({ ratio: 1 });
+  await page.getByRole("combobox", { name: "Model", exact: true }).selectOption("qwen3.5:4b-mlx");
+  const finalJudge = page.getByRole("checkbox", { name: "Final judge" });
+  await finalJudge.check();
+  await expect(page.getByRole("combobox", { name: "Judge model", exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(startSession).toBeInViewport({ ratio: 1 });
+  await finalJudge.uncheck();
   await expect(page.getByRole("searchbox", { name: "Find a character" })).toHaveCount(0);
   await expect(page.getByRole("slider", { name: "Scene zoom" })).toHaveCount(0);
   await expect(page.getByRole("img", { name: /pixel sprite/ })).toHaveCount(0);
@@ -110,9 +118,19 @@ test("setup keeps location choices without a preview and carries them into sessi
   const response = await request.post("/api/chorus/v2/sessions", { data: { problemId: "production-mix", participantIds: catalog.agents.slice(0, 5).map((a: { id: string }) => a.id), model: "qwen3.5:4b-mlx", maxTurnsPerAgent: 1, judgeEnabled: false } });
   const state = await response.json();
   await page.goto(`/?session=${state.id}`);
-  await expect(page.getByRole("searchbox", { name: "Find a character" })).toBeVisible();
-  await expect(page.getByRole("slider", { name: "Scene zoom" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Garden", exact: true })).toHaveAttribute("aria-pressed", "true");
+  for (const size of [{ width: 1024, height: 600 }, { width: 1280, height: 640 }]) {
+    await page.setViewportSize(size);
+    await expect(page.getByRole("searchbox", { name: "Find a character" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("slider", { name: "Scene zoom" })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('[aria-label="Garden, room 1"]')).toBeInViewport({ ratio: 1 });
+    const board = page.getByRole("heading", { name: "Message board", exact: true });
+    const canvas = page.getByRole("heading", { name: "Shared canvas", exact: true });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    await expect(canvas).toBeInViewport({ ratio: 1 });
+    expect((await board.boundingBox())!.x).toBeGreaterThan((await page.getByRole("slider", { name: "Scene zoom" }).boundingBox())!.x);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+  }
   await page.getByRole("button", { name: "University classroom", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("button", { name: "University classroom", exact: true })).toHaveAttribute("aria-pressed", "true");

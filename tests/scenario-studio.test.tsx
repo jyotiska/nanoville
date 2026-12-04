@@ -77,10 +77,10 @@ test("judge setup allows every catalog model, including MLX", async () => {
   }
 });
 
-test("groups six models and submits the selected OpenAI model", async () => {
+test("groups the legacy model choices and submits the selected OpenAI model", async () => {
   setup();
   const model = await screen.findByLabelText("Model", { exact: true });
-  expect(Array.from((model as HTMLSelectElement).options).map((option) => option.value)).toEqual(["qwen3.5:0.8b-mlx", "qwen3.5:4b-mlx", "gpt-6-luna", "deepseek/deepseek-v4.1-flash-1017", "minimax/minimax-m3.1-flash", "z-ai/glm-5.3-flash"]);
+  expect(Array.from((model as HTMLSelectElement).options).map((option) => option.value)).toEqual(["qwen3.5:0.8b-mlx", "qwen3.5:4b-mlx", "gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "minimax/minimax-m3.1-flash"]);
   expect((model as HTMLSelectElement).value).toBe("qwen3.5:4b-mlx");
   expect(screen.getByRole("group", { name: "OpenAI APIs" })).toBeTruthy();
   fireEvent.change(model, { target: { value: "gpt-6-luna" } });
@@ -93,7 +93,7 @@ test("explains missing OpenAI configuration while local choices stay usable", as
   setup();
   const enter = await screen.findByRole("button", { name: /Enter discussion/ });
   expect((screen.getByRole("option", { name: /GPT-6-Luna/ }) as HTMLOptionElement).disabled).toBe(true);
-  expect(screen.getByText(/Set CHORUS_API_KEY/)).toBeTruthy();
+  expect(screen.getByText(/GPT-6-Luna: Set CHORUS_API_KEY/)).toBeTruthy();
   expect((enter as HTMLButtonElement).disabled).toBe(false);
 });
 
@@ -198,7 +198,8 @@ test("restored assignments appear only in observer controls and profiles and can
 });
 
 
-test.each(["deepseek/deepseek-v4.1-flash-1017", "minimax/minimax-m3.1-flash", "z-ai/glm-5.3-flash"])("submits the selected OpenRouter model %s", async (id) => {
+test("submits the selected OpenRouter model", async () => {
+  const id = "minimax/minimax-m3.1-flash";
   setup();
   const model = await screen.findByRole("combobox", { name: "Model" });
   expect(screen.getByRole("group", { name: "OpenRouter" })).toBeTruthy();
@@ -207,13 +208,13 @@ test.each(["deepseek/deepseek-v4.1-flash-1017", "minimax/minimax-m3.1-flash", "z
   await waitFor(() => expect(ChorusClient.prototype.create).toHaveBeenCalledWith(expect.objectContaining({ model: id })));
 });
 
-test("missing OpenRouter credentials disable only its three choices", async () => {
+test("missing OpenRouter credentials disable its choices", async () => {
   vi.mocked(ChorusClient.prototype.catalog).mockResolvedValue({ ...catalog, models: catalog.models.map((item) => ({ ...item, available: item.provider !== "openrouter", unavailableReason: item.provider === "openrouter" ? "Set OPENROUTER_API_KEY in the Chorus backend environment and restart Chorus." : null })) });
   setup();
   const enter = await screen.findByRole("button", { name: /Enter discussion/ });
   const group = screen.getByRole("group", { name: "OpenRouter" });
   expect(Array.from(group.querySelectorAll("option")).every((option) => option.disabled)).toBe(true);
-  expect(screen.getAllByText(/Set OPENROUTER_API_KEY/)).toHaveLength(3);
+  expect(screen.getByText(/Set OPENROUTER_API_KEY/)).toBeTruthy();
   expect((screen.getByRole("option", { name: "GPT-6-Luna" }) as HTMLOptionElement).disabled).toBe(false);
   expect((enter as HTMLButtonElement).disabled).toBe(false);
 });
