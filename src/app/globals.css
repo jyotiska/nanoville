@@ -28,9 +28,10 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
+  --color-accent: var(--ui-accent);
   --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
+  /* Harness CSS uses --muted/--accent for text colours, so shadcn reads its own names. */
+  --color-muted: var(--ui-muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
@@ -49,41 +50,46 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  /* Nanoville palette for shadcn components. */
+  --background: #f3f0e4;
+  --foreground: #22302a;
+  --card: #fffdf5;
+  --card-foreground: #22302a;
+  --popover: #fffdf5;
+  --popover-foreground: #22302a;
+  --primary: #2f5d46;
+  --primary-foreground: #ffffff;
+  --secondary: #ecead9;
+  --secondary-foreground: #22302a;
+  --muted: #ecead9;
+  --ui-muted: #ecead9;
+  --muted-foreground: #626d5e;
+  --accent: #e2ecd8;
+  --ui-accent: #e2ecd8;
+  --accent-foreground: #22302a;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --border: #dcd7c2;
+  --input: #cfc9b1;
+  --ring: #2f5d46;
+  --chart-1: #2f5d46;
+  --chart-2: #6f9a63;
+  --chart-3: #c49a3c;
+  --chart-4: #8a6d3b;
+  --chart-5: #4d5a52;
+  --radius: 0.5rem;
+  --sidebar: #fffdf5;
+  --sidebar-foreground: #22302a;
+  --sidebar-primary: #2f5d46;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e2ecd8;
+  --sidebar-accent-foreground: #22302a;
+  --sidebar-border: #dcd7c2;
+  --sidebar-ring: #2f5d46;
 }
 
 .dark {
+  --ui-muted: oklch(0.269 0 0);
+  --ui-accent: oklch(0.269 0 0);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { pixelSprite } from "./agent-art";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTeamSprites } from "./avatar-roster";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { HarnessClient, type HarnessRecord, type Persona } from "@/api/chorus/harness-client";
 import type { SceneProps } from "@/api/chorus/harness-workspace";
 import { locations, type LocationId } from "@/data/scenarios";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import styles from "./game.module.css";
 
 const client = new HarnessClient();
@@ -49,26 +51,22 @@ function useSpeech(session?: SceneProps) {
   }, [id, revision]);
   return records;
 }
-export function GameScene({ agents, locationId, session }: { agents: Persona[]; locationId: LocationId; session?: SceneProps }) {
+export function GameScene({ agents, locationId, session, picker }: { agents: Persona[]; locationId: LocationId; session?: SceneProps; picker?: ReactNode }) {
   const [zoom, setZoom] = useState(1);
-  const [query, setQuery] = useState("");
   const [focused, setFocused] = useState<string | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const characters = useRef(new Map<string, HTMLButtonElement>());
   const records = useSpeech(session);
+  const team = useMemo(() => agents.map((agent) => agent.id), [agents]);
+  const pixelSprite = useTeamSprites(team);
   const location = locations.find((item) => item.id === locationId)!;
   const zones = Array.from({ length: Math.max(1, Math.ceil(agents.length / 5)) }, (_, index) => agents.slice(index * 5, index * 5 + 5));
   const selected = session?.selected ?? focused;
   const latest = records.filter((record) => !selected || record.agentId === selected).at(-1);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
-  function focus(id: string) {
-    setFocused(id);
-    characters.current.get(id)?.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
-    characters.current.get(id)?.focus({ preventScroll: true });
-  }
   return <>
-    <div className={styles.sceneToolbar}><strong>{location.name}</strong><span>{agents.length} characters{zones.length > 1 ? ` · ${zones.length} rooms` : ""}</span><label>Scene zoom <input aria-label="Scene zoom" type="range" min="0.65" max="1.5" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} /></label><button type="button" onClick={() => { setZoom(1); viewport.current?.scrollTo({ left: 0, top: 0 }); }}>Reset view</button></div>
+    <div className={styles.sceneToolbar}>{picker}<span className={styles.sceneCount}>{agents.length} characters{zones.length > 1 ? ` · ${zones.length} rooms` : ""}</span><div className={styles.zoom}><span aria-hidden="true">Zoom</span><div className="w-24"><Slider getAriaLabel={() => "Scene zoom"} min={0.65} max={1.5} step={0.05} value={[zoom]} onValueChange={(value) => setZoom(Array.isArray(value) ? value[0] : value)} /></div></div><Button variant="outline" size="sm" onClick={() => { setZoom(1); viewport.current?.scrollTo({ left: 0, top: 0 }); }}>Reset view</Button></div>
     <div className={styles.viewport} ref={viewport} tabIndex={0} aria-label="World camera; scroll to explore rooms">
       <div className={styles.rooms} data-multiple={zones.length > 1} style={{ "--scene-zoom": zoom } as CSSProperties}>
         {zones.map((members, zone) => <div key={zone} className={styles.room} style={{ backgroundImage: `url(${location.image})` }} aria-label={`${location.name}, room ${zone + 1}`}>
@@ -89,11 +87,6 @@ export function GameScene({ agents, locationId, session }: { agents: Persona[]; 
         </div>)}
       </div>
     </div>
-    <div className={styles.hud}>
-      <label>Find a character <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or role" /></label>
-      <div className={styles.team} aria-label="Find and focus a character">{agents.filter((agent) => `${agent.name} ${agent.role}`.toLowerCase().includes(query.toLowerCase())).map((agent) => <button type="button" key={agent.id} aria-pressed={selected === agent.id} onClick={() => focus(agent.id)}>{agent.name}</button>)}</div>
-    </div>
-    {latest && <a className={styles.speech} href={`#${latest.id}`}><strong>{agents.find((agent) => agent.id === latest.agentId)?.name} · latest published post</strong><span>{String(latest.data.text)}</span></a>}
-    {!session && <p className={styles.previewNote}>Your team is ready. Choose a location, then configure the session below.</p>}
+    {latest && <a className={styles.speech} href={`#${latest.id}`}><Image src={pixelSprite(latest.agentId)} alt="" width={32} height={32} unoptimized /><span><strong>{agents.find((agent) => agent.id === latest.agentId)?.name} · latest post</strong><span>{String(latest.data.text)}</span></span></a>}
   </>;
 }
